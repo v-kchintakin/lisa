@@ -386,12 +386,14 @@ class LibvirtSourceInstaller(LibvirtInstaller):
             "libnl-route-3-dev",
             "libtirpc-dev",
             "libyajl-dev",
+            "libjson-c-dev",
             "libcurl4-gnutls-dev",
             "python3-pip",
         ],
         CBLMariner.__name__: [
             "ninja-build",
             "build-essential",
+            "libvirt",
             "rpcsvc-proto",
             "python3-docutils",
             "glibc-devel",
@@ -402,6 +404,7 @@ class LibvirtSourceInstaller(LibvirtInstaller):
             "curl-devel",
             "ebtables",
             "yajl-devel",
+            "json-c-devel",
             "python3-pip",
             "dnsmasq",
             "nmap-ncat",
@@ -427,6 +430,8 @@ class LibvirtSourceInstaller(LibvirtInstaller):
             cwd=code_path,
             shell=True,
             sudo=True,
+            expected_exit_code=0,
+            expected_exit_code_failure_message="Libvirt Meson configuration failed.",
         )
         self._node.execute(
             "ninja -C build",
@@ -461,6 +466,7 @@ class LibvirtSourceInstaller(LibvirtInstaller):
         code_path = _get_source_code(runbook, self._node, self.type_name(), self._log)
         self._log.info("Building source code of Libvirt...")
         self._build_and_install(code_path)
+        _fix_mariner_installation(node=self._node)
         return self._get_version()
 
 
